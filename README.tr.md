@@ -174,6 +174,8 @@ Ziyaretçinin adı, e-postası, notu ve ek davetlileri Google Takvim etkinliğin
 
 ## Geliştirme
 
+Kurulumu bir yapay zekâ kodlama ajanına mı yaptıracaksın? Ona [AGENTS.md](AGENTS.md) dosyasını göster: adımları sırayla ve ajanın nerede durup seni beklemesi gerektiğini (girişler, Google onayı, gizli değerler) anlatır.
+
 ```bash
 npm test          # birim testleri (saat dilimleri, boş saatler, davetliler, boşluk, sınırlar)
 npm run test:e2e  # uçtan uca: yerel bir Worker başlatır; sayfaları, randevuyu, eşzamanlı istekleri, sınırları ve güvenlik başlıklarını dener

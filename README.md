@@ -181,6 +181,8 @@ The visitor's name, email, note and guests go into the Google Calendar event. Th
 
 ## Development
 
+Setting it up with an AI coding agent? Point it to [AGENTS.md](AGENTS.md): it lists the steps in order and where the agent must stop for you (logins, Google consent, secrets).
+
 ```bash
 npm test          # unit tests (time zones, free times, guests, buffer, limits)
 npm run test:e2e  # end-to-end: starts a local Worker and tests pages, booking, races, limits and security headers
