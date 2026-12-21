@@ -1,0 +1,25 @@
+{
+  "name": "randevu",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Self-hosted booking page (a small Calendly alternative) on Cloudflare Workers + Google Calendar. Runs on the free plan.",
+  "license": "MIT",
+  "type": "module",
+  "scripts": {
+    "dev": "wrangler dev",
+    "deploy": "wrangler deploy && wrangler d1 migrations apply DB --remote",
+    "db:init": "wrangler d1 migrations apply DB --remote",
+    "db:init:local": "wrangler d1 migrations apply DB --local",
+    "check": "tsc --noEmit",
+    "test": "node --experimental-strip-types --test test/booking.test.ts",
+    "test:e2e": "node --experimental-strip-types --test --test-timeout=120000 test/e2e.test.ts"
+  },
+  "devDependencies": {
+    "@cloudflare/workers-types": "^5.20261024.1",
+    "typescript": "^7.0.2",
+    "wrangler": "^4.152.0"
+  },
+  "engines": {
+    "node": ">=22.6"
+  }
+}

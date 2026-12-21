@@ -1,0 +1,57 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+    tags: ['v*']
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - run: npm run check
+      - run: npm test
+      - name: Bundle check (no deploy)
+        run: npx wrangler deploy --dry-run --outdir dist
+      - name: End-to-end tests (local Worker, demo mode)
+        run: npm run test:e2e
+
+  wordpress-plugin:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: shivammathur/setup-php@v2
+        with:
+          php-version: '7.2'
+      - name: PHP syntax (7.2)
+        run: php -l wordpress/randevu-embed/randevu-embed.php
+      - uses: shivammathur/setup-php@v2
+        with:
+          php-version: '8.3'
+      - name: PHP syntax (8.3)
+        run: php -l wordpress/randevu-embed/randevu-embed.php
+
+  release-plugin:
+    # On a version tag (v1.2.0), attach the WordPress plugin zip to the GitHub release
+    if: startsWith(github.ref, 'refs/tags/v')
+    needs: [test, wordpress-plugin]
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+      - run: cd wordpress && zip -r ../randevu-embed.zip randevu-embed
+      - uses: softprops/action-gh-release@v2
+        with:
+          files: randevu-embed.zip
+          generate_release_notes: true

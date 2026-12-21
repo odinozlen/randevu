@@ -1,0 +1,62 @@
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "randevu",
+  "main": "src/index.ts",
+  "compatibility_date": "2026-10-01",
+  "observability": { "enabled": true },
+
+  // app.js and app.css. The Worker serves them itself so they also work under BASE_PATH.
+  "assets": { "directory": "./public", "binding": "ASSETS", "run_worker_first": true },
+
+  // Created automatically on the first deploy (no id needed). Tables: npm run db:init
+  "d1_databases": [
+    { "binding": "DB", "database_name": "randevu", "migrations_dir": "migrations" }
+  ],
+
+  // Rough per-IP limits on booking attempts and availability lookups (free on every plan)
+  "ratelimits": [
+    { "name": "BOOKING_LIMITER", "namespace_id": "1101", "simple": { "limit": 5, "period": 60 } },
+    { "name": "AVAILABILITY_LIMITER", "namespace_id": "1102", "simple": { "limit": 60, "period": 60 } }
+  ],
+
+  // Optional: email yourself about each new booking. Needs Email Routing on your domain and
+  // NOTIFY_TO verified as a destination address (free). See README → "Booking notifications".
+  // "send_email": [{ "name": "NOTIFY_EMAIL", "destination_address": "you@example.com" }],
+
+  // Optional: serve on your own domain instead of *.workers.dev
+  // "routes": [{ "pattern": "example.com/book*", "zone_name": "example.com" }],
+
+  "vars": {
+    "LANG": "en",                      // en | tr
+    "TITLE": "",                       // empty = "Book a call" / "Randevu Al"
+    "HOST_NAME": "",                   // shown before the title, e.g. "Jane Doe"
+    "MEETING_NAME": "",                // empty = "Intro call" / "Tanışma Görüşmesi"
+    "INTRO": "",                       // text under the title; empty = a short default
+    "CONTACT_EMAIL": "",               // shown on the page if set
+    "CALENDAR_ID": "primary",          // or your calendar's email address
+    "TIMEZONE": "Europe/London",       // working hours are in this time zone
+    "WORK_START": "09:00",
+    "WORK_END": "17:00",               // meetings end by this time
+    "WORKDAYS": "1,2,3,4,5",           // 0 = Sunday … 6 = Saturday
+    "DURATIONS": "30,60",              // minutes; the first one is the default
+    "SLOT_STEP": "30",                 // minutes between start times
+    "MIN_NOTICE_HOURS": "3",
+    "HORIZON_DAYS": "14",
+    "MAX_GUESTS": "10",                // 0 hides the extra guests field
+    "DAILY_LIMIT": "3",                // bookings per email or IP per 24 hours
+    "BUFFER_MINUTES": "0",             // free time kept before and after other meetings
+    "MAX_PER_DAY": "0",                // most meetings booked here per day; 0 = no limit
+    "EMBED_ORIGINS": "",               // sites that may embed the page, e.g. "https://example.com"; "*" = any
+    "ACCENT_COLOR": "#ff374a",
+    "BASE_PATH": "",                   // e.g. "/book" when the route is example.com/book*
+    "PRIVACY_URL": "",                 // link in the footer if set
+    "NOTIFY_FROM": "",                 // e.g. booking@example.com (a domain with Email Routing)
+    "NOTIFY_TO": ""                    // e.g. you@example.com (verified destination)
+  }
+
+  // Secrets (never put them here):
+  //   npx wrangler secret put GOOGLE_CLIENT_ID
+  //   npx wrangler secret put GOOGLE_CLIENT_SECRET
+  //   npx wrangler secret put GOOGLE_REFRESH_TOKEN
+  // Without them the page runs in demo mode.
+}
