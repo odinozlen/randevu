@@ -36,7 +36,7 @@ Ziyaretçi boş bir saat seçer, adını ve e-postasını yazar; ona Google Meet
 
 - Bir Cloudflare hesabı (ücretsiz plan yeterli)
 - Google Takvim'li bir Google hesabı
-- Node.js 22 ya da daha yeni
+- Node.js 22.13 ya da daha yeni
 
 ## Kurulum
 
@@ -172,14 +172,16 @@ Asıl bilgi kaynağı Google Takvim'dir: bir randevu, saatini veritabanından ya
 
 Ziyaretçinin adı, e-postası, notu ve ek davetlileri Google Takvim etkinliğine yazılır. Veritabanında her randevunun zamanı, e-postası ve IP adresi tutulur; bunlar dolu saatleri kapatmak ve günlük sınırı uygulamak için kullanılır. Başka bir şey saklanmaz ve sayfa üçüncü taraflardan hiçbir şey yüklemez. Sayfayı yayınlarsan kendi gizlilik metnini `PRIVACY_URL` ile bağla.
 
+Güvenlik önlemleri, bilinen sınırlar ve sorun bildirme yolu: [SECURITY.md](SECURITY.md).
+
 ## Geliştirme
 
 Kurulumu bir yapay zekâ kodlama ajanına mı yaptıracaksın? Ona [AGENTS.md](AGENTS.md) dosyasını göster: adımları sırayla ve ajanın nerede durup seni beklemesi gerektiğini (girişler, Google onayı, gizli değerler) anlatır.
 
 ```bash
-npm test          # birim testleri (saat dilimleri, boş saatler, davetliler, boşluk, sınırlar)
+npm test          # birim testleri ve sahte Google API ile gerçek mod (etkinlik, geri alma, iptal, bildirim)
 npm run test:e2e  # uçtan uca: yerel bir Worker başlatır; sayfaları, randevuyu, eşzamanlı istekleri, sınırları ve güvenlik başlıklarını dener
-npm run check   # TypeScript denetimi
+npm run check     # TypeScript denetimi
 ```
 
 Bir deneme randevusunu veritabanından silmek için:

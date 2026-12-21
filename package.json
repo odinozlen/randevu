@@ -11,7 +11,7 @@
     "db:init": "wrangler d1 migrations apply DB --remote",
     "db:init:local": "wrangler d1 migrations apply DB --local",
     "check": "tsc --noEmit",
-    "test": "node --experimental-strip-types --test test/booking.test.ts",
+    "test": "node --experimental-strip-types --test test/booking.test.ts test/live.test.ts",
     "test:e2e": "node --experimental-strip-types --test --test-timeout=120000 test/e2e.test.ts"
   },
   "devDependencies": {
@@ -20,6 +20,48 @@
     "wrangler": "^4.152.0"
   },
   "engines": {
-    "node": ">=22.6"
+    "node": ">=22.13"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/odinozlen/randevu.git"
+  },
+  "homepage": "https://github.com/odinozlen/randevu#readme",
+  "bugs": {
+    "url": "https://github.com/odinozlen/randevu/issues"
+  },
+  "cloudflare": {
+    "bindings": {
+      "LANG": {
+        "description": "Page language: `en` or `tr`."
+      },
+      "HOST_NAME": {
+        "description": "Your name, shown before the title (optional)."
+      },
+      "TIMEZONE": {
+        "description": "Your time zone, e.g. `Europe/Istanbul` or `America/New_York`. Working hours are in this zone."
+      },
+      "WORK_START": {
+        "description": "Start of working hours, `HH:MM`."
+      },
+      "WORK_END": {
+        "description": "End of working hours, `HH:MM`. Meetings end by this time."
+      },
+      "WORKDAYS": {
+        "description": "Working days, `0` = Sunday … `6` = Saturday, e.g. `1,2,3,4,5`."
+      },
+      "DURATIONS": {
+        "description": "Meeting lengths in minutes, e.g. `30,60`. The first is the default."
+      },
+      "CONTACT_EMAIL": {
+        "description": "Email address shown on the page (optional)."
+      },
+      "CALENDAR_ID": {
+        "description": "Google calendar to use: `primary` or the calendar's ID. The page runs in demo mode until you add the Google secrets, see [Google setup](https://github.com/odinozlen/randevu/blob/main/docs/google-setup.md)."
+      },
+      "DB": {
+        "description": "Stores bookings for a short time to prevent double bookings. Created for you."
+      }
+    }
   }
 }

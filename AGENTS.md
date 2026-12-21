@@ -44,7 +44,7 @@ npm run check
 npm test
 ```
 
-Node 22.6 or newer is required. `npm run test:e2e` starts a local Worker and runs the end-to-end
+Node 22.13 or newer is required. `npm run test:e2e` starts a local Worker and runs the end-to-end
 tests (about 10 seconds); run it after any code change.
 
 ### 3. Fill in the settings

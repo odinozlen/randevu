@@ -36,7 +36,7 @@ People pick a free time, enter their name and email, and get a Google Calendar i
 
 - A Cloudflare account (the free plan is enough)
 - A Google account with Google Calendar
-- Node.js 22 or newer
+- Node.js 22.13 or newer
 
 ## Setup
 
@@ -179,14 +179,16 @@ Google Calendar is the source of truth: a booking blocks its time from the datab
 
 The visitor's name, email, note and guests go into the Google Calendar event. The database keeps the time, email and IP address of each booking, to block taken times and enforce the daily limit. Nothing else is stored, and the page loads nothing from third parties. If you publish the page, link your own privacy notice with `PRIVACY_URL`.
 
+Security measures, known limits and how to report a problem: [SECURITY.md](SECURITY.md).
+
 ## Development
 
 Setting it up with an AI coding agent? Point it to [AGENTS.md](AGENTS.md): it lists the steps in order and where the agent must stop for you (logins, Google consent, secrets).
 
 ```bash
-npm test          # unit tests (time zones, free times, guests, buffer, limits)
+npm test          # unit tests, plus live mode against a fake Google API (events, rollback, cancellations, notifications)
 npm run test:e2e  # end-to-end: starts a local Worker and tests pages, booking, races, limits and security headers
-npm run check   # TypeScript
+npm run check     # TypeScript
 ```
 
 To delete a test booking from the database:

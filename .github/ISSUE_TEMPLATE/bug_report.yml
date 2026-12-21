@@ -1,0 +1,31 @@
+name: Bug report
+description: Something does not work as described
+labels: [bug]
+body:
+  - type: markdown
+    attributes:
+      value: "Security problem? Please report it privately instead: see SECURITY.md. Never paste your Google client secret or refresh token here."
+  - type: textarea
+    id: what
+    attributes:
+      label: What happened, and what did you expect?
+    validations:
+      required: true
+  - type: textarea
+    id: steps
+    attributes:
+      label: Steps to reproduce
+  - type: input
+    id: version
+    attributes:
+      label: randevu version or commit
+  - type: dropdown
+    id: where
+    attributes:
+      label: Where does it happen?
+      options: [Booking page, Embedded on a site, WordPress plugin, Setup / deploy, Google Calendar, Email notification]
+  - type: textarea
+    id: logs
+    attributes:
+      label: Logs (`npx wrangler tail`), with personal data removed
+      render: text
