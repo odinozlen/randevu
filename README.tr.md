@@ -122,6 +122,7 @@ Her zaman sayfanın linkini paylaşabilirsin. Kendi sitenin içinde göstermek i
    <!-- ya da açılır pencerede açan bir düğme (her öğe olabilir) -->
    <button data-randevu-popup>Randevu al</button>
    ```
+   Aynı sitede birden fazla randevu sayfası: öğeye `data-randevu-url="https://diger-sayfa.example.com"` ekle.
 
 Biri randevu aldığında sayfan bir `randevu:booked` olayı alır; örneğin istatistik için:
 

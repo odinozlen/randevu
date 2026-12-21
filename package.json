@@ -1,6 +1,6 @@
 {
   "name": "randevu",
-  "version": "1.0.0",
+  "version": "1.0.1",
   "private": true,
   "description": "Self-hosted booking page (a small Calendly alternative) on Cloudflare Workers + Google Calendar. Runs on the free plan.",
   "license": "MIT",

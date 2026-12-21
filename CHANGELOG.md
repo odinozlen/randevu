@@ -1,5 +1,11 @@
 # Changelog
 
+## 1.0.1 (2026-12-21)
+
+- Embedding: each element can name its own booking page (`data-randevu-url`), so several pages work on one site; the WordPress `url="…"` option now really opens that page
+- Embedding: when the page gets shorter (next step), the host page scrolls back to its top
+- WordPress plugin 1.0.1: an invalid address in Settings shows an error instead of being dropped, the address can be cleared, only valid class names are kept; tested on WordPress 7.2
+
 ## 1.0.0 (2026-12-21)
 
 First public release.

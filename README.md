@@ -122,6 +122,7 @@ You can always just link to the page. To show it inside your own site:
    <!-- or a button that opens it in a popup (any element works) -->
    <button data-randevu-popup>Book a call</button>
    ```
+   Several booking pages on one site: add `data-randevu-url="https://other-page.example.com"` to an element.
 
 The host page receives a `randevu:booked` event when someone books, for example for analytics:
 

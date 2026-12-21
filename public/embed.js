@@ -6,6 +6,9 @@
  *   Inline:  <div data-randevu-inline></div>
  *   Button:  <button data-randevu-popup>Book a call</button>   (any element works, e.g. <a>)
  *
+ * Several booking pages on one site: give an element its own address with
+ * data-randevu-url="https://other-booking-page.example.com".
+ *
  * The booking page must allow the site in EMBED_ORIGINS (wrangler.jsonc).
  */
 (function () {
@@ -15,14 +18,20 @@
 
   var script = document.currentScript || document.querySelector('script[src*="embed.js"]');
   if (!script) return;
-  var base = script.src.replace(/\/embed\.js(\?.*)?$/, '');
-  var origin = new URL(base).origin;
-  var pageUrl = base + '/?embed=1';
+  var defaultBase = script.src.replace(/\/embed\.js(\?.*)?$/, '');
   var frames = [];
 
-  function makeFrame(minHeight) {
+  // The booking page for an element: its own data-randevu-url, or where this script came from
+  function baseFor(el) {
+    var u = el && el.getAttribute && el.getAttribute('data-randevu-url');
+    if (u && /^https?:\/\//i.test(u)) return u.replace(/\/+$/, '');
+    return defaultBase;
+  }
+
+  function makeFrame(base, minHeight) {
     var f = document.createElement('iframe');
-    f.src = pageUrl;
+    f.src = base + '/?embed=1';
+    f.__origin = new URL(base).origin;
     f.title = 'Booking';
     f.loading = 'lazy';
     f.setAttribute('allow', 'clipboard-write');
@@ -33,11 +42,14 @@
 
   // The page reports its height and finished bookings with postMessage.
   window.addEventListener('message', function (e) {
-    if (e.origin !== origin || !e.data || typeof e.data.type !== 'string') return;
+    if (!e.data || typeof e.data.type !== 'string') return;
     for (var i = 0; i < frames.length; i++) {
-      if (frames[i].contentWindow !== e.source) continue;
+      if (frames[i].contentWindow !== e.source || frames[i].__origin !== e.origin) continue;
       if (e.data.type === 'randevu:height' && !frames[i].__popup) {
-        frames[i].style.height = Math.max(300, Math.ceil(+e.data.height || 0)) + 'px';
+        var f = frames[i], before = f.offsetHeight;
+        f.style.height = Math.max(300, Math.ceil(+e.data.height || 0)) + 'px';
+        // The page got shorter (next step) while its top is scrolled away: bring the top back into view
+        if (f.offsetHeight < before && f.getBoundingClientRect().top < 0) f.scrollIntoView({ block: 'start', behavior: 'smooth' });
       }
       if (e.data.type === 'randevu:close' && frames[i].__popup) close();
       if (e.data.type === 'randevu:booked') {
@@ -49,7 +61,7 @@
   function inline(el) {
     if (el.__randevu) return;
     el.__randevu = true;
-    el.appendChild(makeFrame(+el.getAttribute('data-height') || 700));
+    el.appendChild(makeFrame(baseFor(el), +el.getAttribute('data-height') || 700));
   }
 
   var overlay = null, lastFocus = null;
@@ -60,8 +72,9 @@
     document.documentElement.style.overflow = '';
     if (lastFocus) lastFocus.focus();
   }
-  function popup() {
+  function popup(url) {
     if (overlay) return;
+    var base = typeof url === 'string' && /^https?:\/\//i.test(url) ? url.replace(/\/+$/, '') : defaultBase;
     lastFocus = document.activeElement;
     overlay = document.createElement('div');
     overlay.setAttribute('role', 'dialog');
@@ -75,7 +88,7 @@
     x.innerHTML = '&times;';
     x.style.cssText = 'position:absolute;top:6px;right:8px;z-index:1;width:36px;height:36px;border:0;border-radius:50%;background:rgba(255,255,255,.9);font:24px/1 sans-serif;color:#333;cursor:pointer;';
     x.onclick = close;
-    var f = makeFrame(0);
+    var f = makeFrame(base, 0);
     f.__popup = true;
     f.loading = 'eager';
     f.style.height = '100%';
@@ -93,7 +106,7 @@
     var t = e.target.closest && e.target.closest('[data-randevu-popup]');
     if (!t) return;
     e.preventDefault();
-    popup();
+    popup(baseFor(t));
   });
 
   function scan() { document.querySelectorAll('[data-randevu-inline]').forEach(inline); }

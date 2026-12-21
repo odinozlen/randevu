@@ -3,7 +3,7 @@
  * Plugin Name:       Randevu Embed
  * Plugin URI:        https://github.com/odinozlen/randevu
  * Description:       Shows your randevu booking page (Google Calendar + Meet) inside posts and pages with the [randevu] shortcode.
- * Version:           1.0.0
+ * Version:           1.0.1
  * Requires at least: 5.0
  * Requires PHP:      7.2
  * Author:            Odin Enes Özlen
@@ -20,9 +20,13 @@ const RANDEVU_EMBED_OPTION = 'randevu_embed_url';
 
 /** Booking page address: from the shortcode, or the one saved under Settings → Randevu. */
 function randevu_embed_base_url($url = '') {
-    $url = $url ? $url : get_option(RANDEVU_EMBED_OPTION, '');
-    $url = untrailingslashit(esc_url_raw(trim((string) $url)));
-    return preg_match('#^https?://#i', $url) ? $url : '';
+    return randevu_embed_clean_url($url ? $url : get_option(RANDEVU_EMBED_OPTION, ''));
+}
+
+/** An http(s) address without a trailing slash, or '' for anything else. */
+function randevu_embed_clean_url($url) {
+    $url = untrailingslashit(esc_url_raw(trim((string) $url), array('http', 'https')));
+    return preg_match('#^https?://[^/\s]+#i', $url) ? $url : '';
 }
 
 /**
@@ -49,14 +53,19 @@ function randevu_embed_shortcode($atts) {
             ? '<p><strong>Randevu:</strong> ' . esc_html__('Set your booking page address under Settings → Randevu, or add url="…" to the shortcode.', 'randevu-embed') . '</p>'
             : '';
     }
-    // One script per booking page address
-    wp_enqueue_script('randevu-embed-' . md5($base), $base . '/embed.js', array(), null, array('in_footer' => true, 'strategy' => 'async'));
+    // The script is loaded once; every element names its own booking page, so several pages can be mixed.
+    wp_enqueue_script('randevu-embed', $base . '/embed.js', array(), null, array('in_footer' => true, 'strategy' => 'async'));
 
     if ($a['type'] === 'button') {
-        $class = trim('wp-block-button__link wp-element-button randevu-button ' . $a['class']);
-        return '<div class="wp-block-button"><a href="' . esc_url($base . '/') . '" class="' . esc_attr($class) . '" data-randevu-popup>' . esc_html($a['text']) . '</a></div>';
+        $class = trim('wp-block-button__link wp-element-button randevu-button ' . randevu_embed_class_list($a['class']));
+        return '<div class="wp-block-button"><a href="' . esc_url($base . '/') . '" class="' . esc_attr($class) . '" data-randevu-popup data-randevu-url="' . esc_url($base) . '">' . esc_html($a['text']) . '</a></div>';
     }
-    return '<div class="randevu-inline" data-randevu-inline data-height="' . esc_attr(absint($a['height'])) . '"></div>';
+    return '<div class="randevu-inline" data-randevu-inline data-randevu-url="' . esc_url($base) . '" data-height="' . esc_attr(absint($a['height'])) . '"></div>';
+}
+
+/** Keeps only valid CSS class names from a space separated list. */
+function randevu_embed_class_list($list) {
+    return implode(' ', array_filter(array_map('sanitize_html_class', preg_split('/\s+/', (string) $list))));
 }
 add_shortcode('randevu', 'randevu_embed_shortcode');
 
@@ -65,11 +74,21 @@ add_shortcode('randevu', 'randevu_embed_shortcode');
 function randevu_embed_settings_init() {
     register_setting('randevu_embed', RANDEVU_EMBED_OPTION, array(
         'type'              => 'string',
-        'sanitize_callback' => 'randevu_embed_base_url',
+        'sanitize_callback' => 'randevu_embed_sanitize_setting',
         'default'           => '',
     ));
 }
 add_action('admin_init', 'randevu_embed_settings_init');
+
+/** Saves only http(s) addresses; anything else keeps the old value and shows an error. */
+function randevu_embed_sanitize_setting($value) {
+    $clean = randevu_embed_clean_url($value);
+    if ($clean === '' && trim((string) $value) !== '') {
+        add_settings_error(RANDEVU_EMBED_OPTION, 'randevu_embed_url', esc_html__('Please enter the full address of your booking page, starting with https://', 'randevu-embed'));
+        return get_option(RANDEVU_EMBED_OPTION, '');
+    }
+    return $clean;
+}
 
 function randevu_embed_menu() {
     add_options_page('Randevu', 'Randevu', 'manage_options', 'randevu-embed', 'randevu_embed_settings_page');
