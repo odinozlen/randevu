@@ -51,7 +51,7 @@ jobs:
     steps:
       - uses: actions/checkout@v7
       - run: cd wordpress && zip -r ../randevu-embed.zip randevu-embed
-      - uses: softprops/action-gh-release@v2
+      - uses: softprops/action-gh-release@v3
         with:
           files: randevu-embed.zip
           generate_release_notes: true
