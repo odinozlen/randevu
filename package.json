@@ -15,9 +15,9 @@
     "test:e2e": "node --experimental-strip-types --test --test-timeout=120000 test/e2e.test.ts"
   },
   "devDependencies": {
-    "@cloudflare/workers-types": "^5.20261024.1",
+    "@cloudflare/workers-types": "^5.20261225.1",
     "typescript": "^7.0.2",
-    "wrangler": "^4.152.0"
+    "wrangler": "^4.177.0"
   },
   "engines": {
     "node": ">=22.13"
